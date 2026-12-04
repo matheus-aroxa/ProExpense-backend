@@ -28,7 +28,7 @@ import com.mat.proexpense_backend.repository.UserRepository;
 @Service
 public class AuthService {
 
-  @Value("${refresh-token-duration-ms}")
+  @Value("${jwt.refresh-token-duration-ms}")
   private Long refreshTokenDurationMs;
 
   private static final String EMAIL_ALREADY_IN_USE = "Email already registered";
