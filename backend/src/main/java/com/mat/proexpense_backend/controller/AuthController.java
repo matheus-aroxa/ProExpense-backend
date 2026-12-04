@@ -9,8 +9,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.mat.proexpense_backend.controller.docs.AuthControllerDocs;
+import com.mat.proexpense_backend.dto.request.RefreshTokenRequest;
 import com.mat.proexpense_backend.dto.request.SignInRequest;
 import com.mat.proexpense_backend.dto.request.SignUpRequest;
+import com.mat.proexpense_backend.dto.response.RefreshTokenResponse;
 import com.mat.proexpense_backend.dto.response.SignInResponse;
 import com.mat.proexpense_backend.dto.response.UserResponse;
 import com.mat.proexpense_backend.service.AuthService;
@@ -40,5 +42,20 @@ public class AuthController implements AuthControllerDocs {
   public ResponseEntity<UserResponse> signUp(@Valid @RequestBody SignUpRequest request) {
     logger.info("Trying to sign up");
     return ResponseEntity.status(HttpStatus.CREATED).body(this.service.signUp(request));
+  }
+
+  @Override
+  @PostMapping("/refresh")
+  public ResponseEntity<RefreshTokenResponse> refresh(@Valid @RequestBody RefreshTokenRequest request) {
+    logger.info("Refreshing access token");
+    return ResponseEntity.ok(this.service.refresh(request));
+  }
+
+  @Override
+  @PostMapping("/logout")
+  public ResponseEntity<Void> signOut(@Valid @RequestBody RefreshTokenRequest request) {
+    logger.info("Signing out");
+    this.service.signOut(request);
+    return ResponseEntity.noContent().build();
   }
 }
