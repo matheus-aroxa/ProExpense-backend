@@ -1,8 +1,10 @@
 package com.mat.proexpense_backend.controller.docs;
 
 import org.springframework.http.ResponseEntity;
+import com.mat.proexpense_backend.dto.request.RefreshTokenRequest;
 import com.mat.proexpense_backend.dto.request.SignInRequest;
 import com.mat.proexpense_backend.dto.request.SignUpRequest;
+import com.mat.proexpense_backend.dto.response.RefreshTokenResponse;
 import com.mat.proexpense_backend.dto.response.SignInResponse;
 import com.mat.proexpense_backend.dto.response.UserResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -11,13 +13,13 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
-@Tag(name = "Authentication", description = "User registration and sign in")
+@Tag(name = "Authentication", description = "User registration, sign in, token refresh and sign out")
 @SecurityRequirements
 public interface AuthControllerDocs {
 
   @Operation(
       summary = "Sign in",
-      description = "Authenticates the user and returns a JWT that must be sent in the Authorization header as `Bearer <token>`")
+      description = "Authenticates the user and returns a JWT that must be sent in the Authorization header as `Bearer <token>`, along with a refresh token used to obtain new access tokens")
   @ApiResponses({
       @ApiResponse(responseCode = "200", description = "Authenticated successfully"),
       @ApiResponse(responseCode = "400", description = "Invalid request body"),
@@ -32,4 +34,23 @@ public interface AuthControllerDocs {
       @ApiResponse(responseCode = "409", description = "Email already in use")
   })
   ResponseEntity<UserResponse> signUp(SignUpRequest request);
+
+  @Operation(
+      summary = "Refresh access token",
+      description = "Exchanges a valid refresh token for a new JWT access token")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "Access token refreshed"),
+      @ApiResponse(responseCode = "400", description = "Refresh token missing"),
+      @ApiResponse(responseCode = "401", description = "Refresh token invalid or expired")
+  })
+  ResponseEntity<RefreshTokenResponse> refresh(RefreshTokenRequest request);
+
+  @Operation(
+      summary = "Sign out",
+      description = "Revokes the given refresh token. The current access token remains valid until it expires")
+  @ApiResponses({
+      @ApiResponse(responseCode = "204", description = "Signed out"),
+      @ApiResponse(responseCode = "400", description = "Refresh token missing")
+  })
+  ResponseEntity<Void> signOut(RefreshTokenRequest request);
 }

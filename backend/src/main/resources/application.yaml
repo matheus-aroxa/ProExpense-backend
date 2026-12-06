@@ -33,6 +33,7 @@ springdoc:
 jwt:
   secret: ${JWT_SECRET}
   expiration: ${JWT_EXPIRATION_MS}
+  refresh-token-duration-ms: ${REFRESH_TOKEN_DURATION_MS:604800000}
 
 server:
   port: ${PORT:8090}
