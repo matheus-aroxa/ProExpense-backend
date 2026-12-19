@@ -1,12 +1,12 @@
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { NotReady } from './shared/not-ready';
+import { Toast } from './shared/toast';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
-  templateUrl: './app.html',
-  styleUrl: './app.css'
+  imports: [RouterOutlet, NotReady, Toast],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<router-outlet /><pe-not-ready /><pe-toast />`,
 })
-export class App {
-  protected readonly title = signal('frontend');
-}
+export class App {}

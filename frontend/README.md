@@ -1,59 +1,44 @@
-# Frontend
+# ProExpense frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.0.8.
+Angular web app for ProExpense, built from the Claude Design prototype. One responsive app: desktop layouts with a sidebar, phone layouts with a floating tab bar.
 
-## Development server
-
-To start a local development server, run:
+## Running
 
 ```bash
-ng serve
+npm install
+npm start          # http://localhost:4200
+npm run build      # dist/proexpense/browser
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+The backend doesn't enable CORS, so the app always calls `/api` on its own origin. The `API_URL` environment variable says which backend receives those calls, without the `/api` suffix:
 
-## Code scaffolding
+- **Development:** `proxy.conf.mjs` reads `API_URL` from the shell or from the repository's `.env`, and defaults to `http://localhost:8090`. Restart `npm start` after changing it.
+- **Vercel:** set `API_URL` in the project's environment variables. `vercel.mjs` reads it at build time, rewrites `/api/*` to it and sends every other path to `index.html`. The build fails if it's missing.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Tailwind is available in templates. Preflight is left out (`src/tailwind.css`), and the global classes in `src/styles.scss` take precedence over utilities on the same element.
 
-```bash
-ng generate component component-name
+## What is wired to the backend
+
+| Area | Endpoints used |
+|---|---|
+| Sign in, create account, sign out, token refresh | `/auth/signin`, `/auth/signup`, `/auth/logout`, `/auth/refresh` |
+| Accounts | list by user, create, add member by email, active members, deactivate member |
+| Cards | list, create, edit (name, accepts, limit, active) |
+| Categories | list, create, edit (name, active) |
+| Expenses | list, get, create (with monthly installments on credit), edit, delete |
+
+The token subject is the email, so the signed in user is found in `/users` by email. `/expenses` returns every expense, so the app keeps only the ones of the account in use.
+
+## Not ready yet
+
+Anything the backend doesn't support opens the "feature that isn't ready yet" popup: income, invoices and payments, statement and balance, reports and budgets, AI insights, export, repeat expenses, closing and due days, member roles, rename, delete or leave an account, profile, photo, password, notifications, delete user and password reset.
+
+## Structure
+
 ```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
+src/app/
+  core/       API client, session, auth interceptor, account data, formatting
+  shared/     icon, logo, tile, toast, not-ready popup
+  layout/     shell: sidebar, account switcher, phone tab bar
+  pages/      auth, dashboard, transactions (list and form), cards, categories, accounts, settings, more
 ```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.

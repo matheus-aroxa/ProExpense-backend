@@ -11,6 +11,45 @@ services:
       - "${DB_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql
+    healthcheck:
+      # -h forces TCP, which is only open once the database has finished initializing
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    container_name: proexpense-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Inside the network the database is db:5432, so DB_URL and DB_PORT from .env don't apply here
+      DB_URL: jdbc:postgresql://db:5432/${DB_NAME:-proexpense}
+      DB_USERNAME: ${DB_USER:-admin}
+      DB_PASSWORD: ${DB_PASSWORD:-admin}
+      DB_POOL_SIZE: ${DB_POOL_SIZE:-5}
+      JWT_SECRET: ${JWT_SECRET:-}
+      JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-900000}
+      REFRESH_TOKEN_DURATION_MS: ${REFRESH_TOKEN_DURATION_MS:-604800000}
+    ports:
+      - "${PORT:-8090}:8090"
+
+  frontend:
+    build: ./frontend
+    container_name: proexpense-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_started
+        # nginx resolves the backend address at startup, so it restarts along with it
+        restart: true
+    environment:
+      API_URL: ${DOCKER_API_URL:-http://backend:8090}
+    ports:
+      - "${FRONTEND_PORT:-4200}:80"
 
 volumes:
   postgres_data:
