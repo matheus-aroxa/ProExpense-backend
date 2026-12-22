@@ -38,6 +38,7 @@ services:
       BREVO_API_KEY: ${BREVO_API_KEY:-}
       MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-}
       MAIL_FROM_NAME: ${MAIL_FROM_NAME:-ProExpense}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:4200}
     ports:
       - "${PORT:-8090}:8090"
 

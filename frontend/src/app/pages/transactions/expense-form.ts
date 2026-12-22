@@ -112,7 +112,7 @@ export class ExpenseForm {
       } else {
         await this.api.expenses.create({
           ...common, ownerId: this.session.user()!.id, accountId: this.ws.current()!.id,
-          isInInstallments: this.installments(), installmentsNumber: this.installments() ? Number(this.installmentsNumber) : 1,
+          isInInstallments: this.installments(), installmentsNumber: this.installments() ? Number(this.installmentsNumber) : 0,
         });
       }
       await this.data.load();

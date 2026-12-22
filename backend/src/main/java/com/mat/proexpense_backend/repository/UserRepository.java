@@ -20,6 +20,19 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
   List<User> findAllByEmailVerifiedTrue();
 
+  /** Active members of an account other than the given user. */
+  @Query("""
+      select new com.mat.proexpense_backend.repository.MemberContact(u.id, u.name, u.email)
+      from AccountMember m
+      join m.user u
+      where m.account.id = :accountId
+        and m.isActive = true
+        and u.id <> :excludedUserId
+      order by u.email
+      """)
+  List<MemberContact> findActiveMemberContactsExcept(
+      @Param("accountId") UUID accountId, @Param("excludedUserId") UUID excludedUserId);
+
   /** Replaces a pending registration. Returns 0 if the user has been verified in the meantime. */
   @Modifying(flushAutomatically = true, clearAutomatically = true)
   @Transactional
