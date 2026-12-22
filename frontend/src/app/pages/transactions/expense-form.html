@@ -23,7 +23,7 @@
           @if (fields()['name']) { <span class="field-error">{{ fields()['name'] }}</span> }</label>
         <label class="lbl"><span class="req">Amount</span><input class="input" type="number" min="0" step="0.01" inputmode="decimal" name="amount" [(ngModel)]="amount" placeholder="R$ 0.00" [class.invalid]="fields()['amount']" />
           @if (fields()['amount']) { <span class="field-error">{{ fields()['amount'] }}</span> }</label>
-        <label class="lbl wide">Description<input class="input" name="description" [(ngModel)]="description" />
+        <label class="lbl wide">Description<input class="input" name="description" maxlength="255" [(ngModel)]="description" [class.invalid]="fields()['description']" />
           <span class="hint">Anything that helps you find it later.</span></label>
         <label class="lbl"><span class="req">Date</span><input class="input" type="date" name="date" [(ngModel)]="date" [class.invalid]="fields()['expenseDate']" />
           @if (fields()['expenseDate']) { <span class="field-error">{{ fields()['expenseDate'] }}</span> }</label>
