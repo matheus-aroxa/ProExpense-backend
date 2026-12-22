@@ -9,7 +9,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.mat.proexpense_backend.controller.docs.AuthControllerDocs;
+import com.mat.proexpense_backend.dto.request.ForgotPasswordRequest;
 import com.mat.proexpense_backend.dto.request.RefreshTokenRequest;
+import com.mat.proexpense_backend.dto.request.ResetPasswordRequest;
+import com.mat.proexpense_backend.dto.request.VerifyResetCodeRequest;
 import com.mat.proexpense_backend.dto.request.ResendVerificationRequest;
 import com.mat.proexpense_backend.dto.request.VerifyEmailRequest;
 import com.mat.proexpense_backend.dto.request.SignInRequest;
@@ -58,6 +61,30 @@ public class AuthController implements AuthControllerDocs {
   public ResponseEntity<Void> resendVerification(@Valid @RequestBody ResendVerificationRequest request) {
     logger.info("Resending a verification code");
     this.service.resendVerification(request);
+    return ResponseEntity.noContent().build();
+  }
+
+  @Override
+  @PostMapping("/forgot-password")
+  public ResponseEntity<Void> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+    logger.info("Sending a password reset code");
+    this.service.forgotPassword(request);
+    return ResponseEntity.noContent().build();
+  }
+
+  @Override
+  @PostMapping("/verify-reset-code")
+  public ResponseEntity<Void> verifyResetCode(@Valid @RequestBody VerifyResetCodeRequest request) {
+    logger.info("Checking a password reset code");
+    this.service.verifyResetCode(request);
+    return ResponseEntity.noContent().build();
+  }
+
+  @Override
+  @PostMapping("/reset-password")
+  public ResponseEntity<Void> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+    logger.info("Resetting a password");
+    this.service.resetPassword(request);
     return ResponseEntity.noContent().build();
   }
 

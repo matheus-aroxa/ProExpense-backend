@@ -24,6 +24,9 @@ export class Api {
     signUp: (name: string, email: string, password: string) => this.post<User>('/auth/signup', { name, email, password }),
     verifyEmail: (email: string, code: string) => this.post<SignInResponse>('/auth/verify-email', { email, code }),
     resendVerification: (email: string) => this.post<void>('/auth/resend-verification', { email }),
+    forgotPassword: (email: string) => this.post<void>('/auth/forgot-password', { email }),
+    verifyResetCode: (email: string, code: string) => this.post<void>('/auth/verify-reset-code', { email, code }),
+    resetPassword: (email: string, code: string, newPassword: string) => this.post<void>('/auth/reset-password', { email, code, newPassword }),
     refresh: (refreshToken: string) => this.post<RefreshTokenResponse>('/auth/refresh', { refreshToken }),
     logout: (refreshToken: string) => this.post<void>('/auth/logout', { refreshToken }),
   };

@@ -1,7 +1,10 @@
 package com.mat.proexpense_backend.controller.docs;
 
 import org.springframework.http.ResponseEntity;
+import com.mat.proexpense_backend.dto.request.ForgotPasswordRequest;
 import com.mat.proexpense_backend.dto.request.RefreshTokenRequest;
+import com.mat.proexpense_backend.dto.request.ResetPasswordRequest;
+import com.mat.proexpense_backend.dto.request.VerifyResetCodeRequest;
 import com.mat.proexpense_backend.dto.request.ResendVerificationRequest;
 import com.mat.proexpense_backend.dto.request.VerifyEmailRequest;
 import com.mat.proexpense_backend.dto.request.SignInRequest;
@@ -57,6 +60,33 @@ public interface AuthControllerDocs {
       @ApiResponse(responseCode = "400", description = "Invalid request body")
   })
   ResponseEntity<Void> resendVerification(ResendVerificationRequest request);
+
+  @Operation(
+      summary = "Forgot password",
+      description = "Sends a 6-digit password reset code to a verified user, at most once a minute and 5 times in 24 hours. The response is the same whether or not a code was sent")
+  @ApiResponses({
+      @ApiResponse(responseCode = "204", description = "Request accepted"),
+      @ApiResponse(responseCode = "400", description = "Invalid request body")
+  })
+  ResponseEntity<Void> forgotPassword(ForgotPasswordRequest request);
+
+  @Operation(
+      summary = "Check password reset code",
+      description = "Tells whether the code is the current reset code, without using it up. Every check counts toward the 5 attempts a code allows")
+  @ApiResponses({
+      @ApiResponse(responseCode = "204", description = "The code is right"),
+      @ApiResponse(responseCode = "400", description = "Invalid request body, or invalid or expired code")
+  })
+  ResponseEntity<Void> verifyResetCode(VerifyResetCodeRequest request);
+
+  @Operation(
+      summary = "Reset password",
+      description = "Sets a new password using the emailed code, uses the code up and signs the user out everywhere. It does not sign the user in")
+  @ApiResponses({
+      @ApiResponse(responseCode = "204", description = "Password changed"),
+      @ApiResponse(responseCode = "400", description = "Invalid request body, or invalid or expired code")
+  })
+  ResponseEntity<Void> resetPassword(ResetPasswordRequest request);
 
   @Operation(
       summary = "Refresh access token",
