@@ -39,7 +39,7 @@ REST API for managing personal and shared expenses. Users own **accounts** that 
 
 ### 1. Configure environment variables
 
-Copy the template and fill in the values:
+Copy the template and set `JWT_SECRET` (for example, with `openssl rand -base64 48`). The other values work for local development:
 
 ```bash
 cp .env.example .env
@@ -54,23 +54,37 @@ cp .env.example .env
 | `DB_URL`       | Application    | JDBC connection URL                            | `jdbc:postgresql://localhost:5432/proexpense` |
 | `DB_USERNAME`  | Application    | Database user used by the application          | `admin`                                     |
 | `DB_POOL_SIZE` | Application    | Hikari maximum pool size (default: `5`)        | `5`                                         |
+| `JWT_SECRET` | Application | Token signing key, at least 32 characters | (generate your own) |
+| `JWT_EXPIRATION_MS` | Application | Access token lifetime in milliseconds | `900000` |
+| `REFRESH_TOKEN_DURATION_MS` | Application | Refresh token lifetime (default: 7 days) | `604800000` |
+| `PORT` | Application | HTTP port (default: `8090`) | `8090` |
+| `EMAIL_PROVIDER` | Application | `log` prints emails to the backend log, `brevo` sends them (default: `log`) | `log` |
+| `BREVO_API_KEY` | Application | Brevo API key, required for `brevo` | (from Brevo) |
+| `MAIL_FROM_ADDRESS` | Application | Sender verified in Brevo, required for `brevo` | `no-reply@example.com` |
+| `MAIL_FROM_NAME` | Application | Sender name (default: `ProExpense`) | `ProExpense` |
+| `API_URL` | Frontend | Backend that receives `/api` calls | `http://localhost:8090` |
+| `DOCKER_API_URL` | Docker Compose | Same, for the frontend container | `http://backend:8090` |
+| `FRONTEND_PORT` | Docker Compose | Host port of the frontend container (default: `4200`) | `4200` |
 
 The application reads `.env` from either the repository root or the `backend/` folder.
 
-### 2. Start the database
+### 2. Start the whole environment
 
 ```bash
-docker compose up -d
+docker compose up -d --build
 ```
 
-### 3. Run the application
+This builds and starts the database, the backend and the frontend. The app is at `http://localhost:4200` and the API at `http://localhost:8090`. The containers run built code, so run the command again after changing it. Follow the backend with `docker compose logs -f backend`.
+
+### Developing outside Docker
+
+Start only the database, then run each application in its own terminal:
 
 ```bash
-cd backend
-./mvnw spring-boot:run
+docker compose up -d db
+cd backend && ./mvnw spring-boot:run
+cd frontend && npm install && npm start
 ```
-
-The API is available at `http://localhost:8090`.
 
 ### Running tests
 
@@ -78,6 +92,14 @@ The API is available at `http://localhost:8090`.
 cd backend
 ./mvnw test
 ```
+
+## Sign-up and email verification
+
+A new account starts unverified. Sign-up emails a 6-digit code, and sign-in answers 403 until the code is sent to `POST /api/v1/auth/verify-email`, which also signs the user in. `POST /api/v1/auth/resend-verification` sends a new code. A code lasts 15 minutes and allows 5 wrong tries. Each user gets at most one code a minute and 5 in 24 hours. With `EMAIL_PROVIDER=log`, read the code with `docker compose logs backend`.
+
+### Adding an email provider
+
+Implement `EmailSender` in the `email` package, add its bean to `MailConfiguration` and allow its name in `MailProperties`. Nothing else depends on the provider.
 
 ## Domain overview
 

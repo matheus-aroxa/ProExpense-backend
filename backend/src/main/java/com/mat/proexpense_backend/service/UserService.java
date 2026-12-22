@@ -23,13 +23,13 @@ public class UserService {
   }
 
   public List<UserResponse> findAllUsers() {
-    return this.repository.findAll().stream()
+    return this.repository.findAllByEmailVerifiedTrue().stream()
         .map(UserResponse::from)
         .toList();
   }
 
   private User findUser(UUID id) {
-    return this.repository.findById(id)
+    return this.repository.findByIdAndEmailVerifiedTrue(id)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
   }
 }

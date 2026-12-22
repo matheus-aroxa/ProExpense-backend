@@ -1,0 +1,15 @@
+server {
+  listen 80;
+  root /usr/share/nginx/html;
+
+  # ${API_URL} must have no path or trailing slash, so the /api prefix is forwarded unchanged.
+  location /api/ {
+    proxy_pass ${API_URL};
+    proxy_ssl_server_name on;
+  }
+
+  # Angular routes are resolved in the browser.
+  location / {
+    try_files $uri $uri/ /index.html;
+  }
+}

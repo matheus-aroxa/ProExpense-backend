@@ -104,7 +104,7 @@ public class AccountService {
   }
 
   private User findUser(UUID id) {
-    return this.userRepository.findById(id)
+    return this.userRepository.findByIdAndEmailVerifiedTrue(id)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
   }
 }

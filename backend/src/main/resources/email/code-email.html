@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="x-apple-disable-message-reformatting">
+  <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+  <meta name="color-scheme" content="dark">
+  <meta name="supported-color-schemes" content="dark">
+  <title>{{subject}}</title>
+  <!--[if mso]>
+  <noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript>
+  <style>td, th, div, p, a, h1 { font-family: Arial, sans-serif !important; }</style>
+  <![endif]-->
+  <style>
+    :root { color-scheme: dark; supported-color-schemes: dark; }
+    body { margin: 0; padding: 0; width: 100% !important; background: #000000; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+    table { border-collapse: collapse; mso-table-lspace: 0; mso-table-rspace: 0; }
+    img { border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic; display: block; }
+    a { color: #ECEAE4; }
+    @media (max-width: 600px) {
+      .container { width: 100% !important; }
+      .pad { padding-left: 24px !important; padding-right: 24px !important; }
+      .code { font-size: 34px !important; letter-spacing: 10px !important; padding-left: 10px !important; }
+      .h1 { font-size: 24px !important; }
+    }
+  </style>
+</head>
+<body style="margin: 0; padding: 0; background: #000000;">
+  <!-- Preview text shown next to the subject in the inbox -->
+  <div style="display: none; max-height: 0; overflow: hidden; mso-hide: all; font-size: 1px; line-height: 1px; color: #000000;">
+    Your ProExpense code is {{code}}.&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;
+  </div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#000000" style="background: #000000;">
+    <tr>
+      <td align="center" style="padding: 40px 16px;">
+
+        <table role="presentation" class="container" width="520" cellpadding="0" cellspacing="0" border="0" style="width: 520px; max-width: 520px;">
+          <!-- Brand -->
+          <tr>
+            <td align="center" style="padding: 0 0 24px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td valign="middle" style="padding-right: 10px;"><img src="https://raw.githubusercontent.com/matheus-aroxa/ProExpense-backend/master/frontend/public/proexpense-logo.png" width="28" height="28" alt="" style="width: 28px; height: 28px;"></td>
+                  <td valign="middle" style="font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif; font-size: 18px; font-weight: 600; color: #FFFFFF;">ProExpense</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Card -->
+          <tr>
+            <td bgcolor="#0B0C0E" style="background: #0B0C0E; border-radius: 20px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td class="pad" align="center" style="padding: 40px 48px 8px; font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif;">
+                    <h1 class="h1" style="margin: 0; font-size: 26px; line-height: 1.25; font-weight: 600; letter-spacing: -0.02em; color: #FFFFFF;">{{heading}}</h1>
+                    <p style="margin: 12px 0 0; font-size: 15px; line-height: 1.55; color: #A3A4A8;">{{intro}}</p>
+                  </td>
+                </tr>
+
+                <!-- Code: one block, so it can be copied in one go -->
+                <tr>
+                  <td class="pad" align="center" style="padding: 28px 48px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td align="center" bgcolor="#141518" style="background: #141518; border-radius: 14px; padding: 22px 12px;">
+                          <span class="code" style="font-family: 'SF Mono', Menlo, Consolas, 'Courier New', monospace; font-size: 40px; line-height: 1; font-weight: 700; letter-spacing: 14px; padding-left: 14px; color: #FFFFFF; mso-line-height-rule: exactly;">{{code}}</span>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+
+                <tr>
+                  <td class="pad" align="center" style="padding: 0 48px 36px; font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif; font-size: 14px; line-height: 1.6; color: #8B8D93;">
+                    {{instruction}}
+                  </td>
+                </tr>
+
+                <tr>
+                  <td class="pad" style="padding: 0 48px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td height="1" bgcolor="#1F2024" style="height: 1px; line-height: 1px; font-size: 1px; background: #1F2024;">&nbsp;</td></tr></table>
+                  </td>
+                </tr>
+
+                <tr>
+                  <td class="pad" align="center" style="padding: 24px 48px 36px; font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif; font-size: 13px; line-height: 1.6; color: #6E7076;">
+                    {{reason}}
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td align="center" style="padding: 24px 16px 0; font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif; font-size: 12px; line-height: 1.6; color: #55575D;">
+              ProExpense. Know where your money goes.<br>&copy; {{year}} ProExpense
+            </td>
+          </tr>
+        </table>
+
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

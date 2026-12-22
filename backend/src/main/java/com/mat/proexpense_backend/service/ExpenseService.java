@@ -8,6 +8,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,6 +40,7 @@ public class ExpenseService {
   private final CardRepository cardRepository;
   private final UserRepository userRepository;
   private final AccountRepository accountRepository;
+  private final ApplicationEventPublisher events;
 
   public ExpenseService(
       ExpenseRepository repository,
@@ -46,13 +48,15 @@ public class ExpenseService {
       CategoryRepository categoryRepository,
       CardRepository cardRepository,
       UserRepository userRepository,
-      AccountRepository accountRepository) {
+      AccountRepository accountRepository,
+      ApplicationEventPublisher events) {
     this.repository = repository;
     this.accountService = accountService;
     this.categoryRepository = categoryRepository;
     this.cardRepository = cardRepository;
     this.userRepository = userRepository;
     this.accountRepository = accountRepository;
+    this.events = events;
   }
 
   public List<ExpenseResponse> findAllExpenses() {
@@ -80,7 +84,9 @@ public class ExpenseService {
 
     if (!request.isInInstallments()) {
       Expense expense = this.newExpense(request, category, card, request.amount(), request.expenseDate());
-      return ExpenseResponse.from(this.repository.save(expense));
+      ExpenseResponse response = ExpenseResponse.from(this.repository.save(expense));
+      this.publishRegistered(request);
+      return response;
     }
 
     int installmentsNumber = request.installmentsNumber();
@@ -95,7 +101,20 @@ public class ExpenseService {
     }
 
     this.repository.saveAll(installments);
+    this.publishRegistered(request);
     return ExpenseResponse.from(installments.getFirst());
+  }
+
+  private void publishRegistered(RegisterExpenseRequest request) {
+    this.events.publishEvent(new ExpenseRegistered(
+        request.accountId(),
+        request.ownerId(),
+        request.name(),
+        request.description(),
+        request.amount(),
+        request.paymentMethod(),
+        request.expenseDate(),
+        request.isInInstallments() ? request.installmentsNumber() : 0));
   }
 
   @Transactional
