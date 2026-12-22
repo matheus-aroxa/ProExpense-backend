@@ -39,4 +39,7 @@ public class User {
   @ToString.Exclude
   @Column(nullable = false)
   private String password;
+
+  @Column(nullable = false)
+  private boolean emailVerified;
 }

@@ -1,13 +1,16 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router, Routes } from '@angular/router';
+import { PendingVerification } from './core/pending-verification.service';
 import { Session } from './core/session.service';
 
 const signedIn: CanActivateFn = () => inject(Session).signedIn() || inject(Router).parseUrl('/signin');
 const signedOut: CanActivateFn = () => !inject(Session).signedIn() || inject(Router).parseUrl('/dashboard');
+const awaitingCode: CanActivateFn = () => !!inject(PendingVerification).email() || inject(Router).parseUrl('/signin');
 
 export const routes: Routes = [
   { path: 'signin', canActivate: [signedOut], data: { mode: 'signin' }, title: 'Sign in, ProExpense', loadComponent: () => import('./pages/auth/auth').then(m => m.Auth) },
   { path: 'signup', canActivate: [signedOut], data: { mode: 'signup' }, title: 'Create your account, ProExpense', loadComponent: () => import('./pages/auth/auth').then(m => m.Auth) },
+  { path: 'verify-email', canActivate: [signedOut, awaitingCode], title: 'Verify your email, ProExpense', loadComponent: () => import('./pages/verify-email/verify-email').then(m => m.VerifyEmail) },
   {
     path: '', canActivate: [signedIn], loadComponent: () => import('./layout/shell').then(m => m.Shell),
     children: [

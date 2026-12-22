@@ -1,28 +1,26 @@
-.page { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 40px; }
-.frame { width: min(1160px, 100%); min-height: 690px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px; border-radius: 28px;
-  background: #0a0b0dd9; border: 1px solid #ffffff14; backdrop-filter: blur(18px); }
-.art { border-radius: 20px; background: var(--graphite); padding: 32px; display: flex; flex-direction: column; justify-content: space-between; color: #fff; }
-.brand { display: flex; align-items: center; gap: 12px; font-size: 19px; font-weight: 600; }
-.pitch { display: flex; flex-direction: column; gap: 8px; }
-.pitch h2 { font-size: 34px; line-height: 1.15; font-weight: 600; letter-spacing: -.02em; }
-.form { display: flex; flex-direction: column; justify-content: center; gap: 16px; width: min(380px, 100%); margin: 0 auto; padding: 32px 0; }
-.form h1 { font-size: 30px; font-weight: 600; letter-spacing: -.02em; }
+.form { display: flex; flex-direction: column; gap: 28px; }
+.head { display: flex; flex-direction: column; gap: 8px; }
+.head pe-logo { margin-bottom: 8px; align-self: flex-start; }
+h1 { font-size: 32px; line-height: 1.2; font-weight: 600; letter-spacing: -.02em; }
+.sub { font-size: 15px; line-height: 1.5; color: var(--muted); }
+.fields { display: flex; flex-direction: column; gap: 18px; }
+.lbl { gap: 8px; font-size: 14px; }
+.input { height: 48px; padding: 0 14px; font-size: 15px; }
 .pw { position: relative; display: block; }
-.eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); color: #8b8d93; }
-.link { appearance: none; border: 0; background: none; color: var(--text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font: 500 13px 'Archivo', sans-serif; padding: 0; }
-.forgot { align-self: flex-end; margin-top: -8px; }
-.alt { text-align: center; font-size: 14px; }
+.pw .input { padding-right: 48px; }
+.eye { position: absolute; right: 2px; top: 2px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; }
+.link { appearance: none; border: 0; background: none; padding: 0; color: var(--text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font: inherit; }
+.forgot { align-self: flex-end; margin-top: -10px; font-size: 13px; }
+.failure { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; line-height: 1.5; color: var(--neg); }
+.submit { height: 48px; width: 100%; font-size: 15px; }
+.alt { text-align: center; font-size: 14px; color: var(--muted); }
 .alt a { font-weight: 600; }
-.phone-top, .grip { display: none; }
 
-@media (max-width: 860px) {
-  .page { padding: 0; align-items: stretch; }
-  .frame { min-height: 100vh; display: flex; flex-direction: column; padding: 0; gap: 0; border: 0; border-radius: 0; background: transparent; backdrop-filter: none; }
-  .art { display: none; }
-  .desk-logo { display: none !important; }
-  .phone-top { display: flex; flex: 1; min-height: 200px; flex-direction: column; justify-content: flex-end; gap: 14px; padding: 40px 24px 28px; color: #fff; font-size: 26px; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; }
-  .form { width: 100%; margin: 0; padding: 10px 20px 32px; border-radius: 28px 28px 0 0; background: #0b0c0e; border-top: 1px solid #1f2024; justify-content: flex-start; }
-  .grip { display: block; align-self: center; width: 36px; height: 4px; border-radius: 2px; background: #3a3c42; margin-bottom: 6px; }
-  .form h1 { font-size: 26px; }
-  .input { height: 48px; font-size: 15px; }
+@media (max-width: 600px) {
+  .form { gap: 20px; }
+  .head pe-logo { display: none !important; } /* the logo sets display on its host */
+  .signin .sub { display: none; }
+  h1 { font-size: 26px; }
+  .fields { gap: 16px; }
+  .submit { height: 52px; border-radius: 12px; font-size: 16px; }
 }

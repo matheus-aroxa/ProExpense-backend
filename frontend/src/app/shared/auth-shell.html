@@ -1,0 +1,34 @@
+<div class="page" [class.welcome]="welcome()" [class.typing]="typing()" [class.tall]="!welcomeable()">
+  <div class="card">
+    <section class="art" aria-label="ProExpense">
+      <div class="aur" aria-hidden="true"></div>
+      <div class="brand"><pe-logo [size]="26" /><span>ProExpense</span></div>
+      <div class="lead">
+        <p class="kicker">Every account and card in one place</p>
+        <p class="headline">Know where your money goes.</p>
+      </div>
+      <div class="mobile-brand">
+        <pe-logo [size]="welcomeable() ? 64 : 40" />
+        <span class="name">ProExpense</span>
+        <p>Know where your money goes.</p>
+      </div>
+    </section>
+
+    <main class="side">
+      <div class="sheet" [style.transform]="drag() ? 'translateY(' + drag() + 'px)' : null" [class.dragging]="drag()" (focusin)="focusIn($event)" (submit)="focused.set(false)">
+        @if (welcomeable()) {
+          <button type="button" class="grip" [attr.aria-label]="welcome() ? 'Open sign in form' : 'Close sign in form'"
+            (pointerdown)="down($event)" (pointermove)="move($event)" (pointerup)="up()" (pointercancel)="up()" (click)="press($event)"></button>
+          <div class="choices">
+            <button type="button" class="btn block" (click)="open()">Sign in</button>
+            <a class="btn2 block" routerLink="/signup">Create an account</a>
+            <p>Swipe up to sign in</p>
+          </div>
+        } @else {
+          <span class="grip" aria-hidden="true"></span>
+        }
+        <div class="body"><ng-content /></div>
+      </div>
+    </main>
+  </div>
+</div>

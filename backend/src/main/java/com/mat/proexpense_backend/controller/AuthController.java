@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.mat.proexpense_backend.controller.docs.AuthControllerDocs;
 import com.mat.proexpense_backend.dto.request.RefreshTokenRequest;
+import com.mat.proexpense_backend.dto.request.ResendVerificationRequest;
+import com.mat.proexpense_backend.dto.request.VerifyEmailRequest;
 import com.mat.proexpense_backend.dto.request.SignInRequest;
 import com.mat.proexpense_backend.dto.request.SignUpRequest;
 import com.mat.proexpense_backend.dto.response.RefreshTokenResponse;
@@ -42,6 +44,21 @@ public class AuthController implements AuthControllerDocs {
   public ResponseEntity<UserResponse> signUp(@Valid @RequestBody SignUpRequest request) {
     logger.info("Trying to sign up");
     return ResponseEntity.status(HttpStatus.CREATED).body(this.service.signUp(request));
+  }
+
+  @Override
+  @PostMapping("/verify-email")
+  public ResponseEntity<SignInResponse> verifyEmail(@Valid @RequestBody VerifyEmailRequest request) {
+    logger.info("Verifying an email");
+    return ResponseEntity.ok(this.service.verifyEmail(request));
+  }
+
+  @Override
+  @PostMapping("/resend-verification")
+  public ResponseEntity<Void> resendVerification(@Valid @RequestBody ResendVerificationRequest request) {
+    logger.info("Resending a verification code");
+    this.service.resendVerification(request);
+    return ResponseEntity.noContent().build();
   }
 
   @Override

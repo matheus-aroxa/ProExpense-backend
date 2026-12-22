@@ -27,6 +27,15 @@ spring:
     deserialization:
       fail-on-null-for-primitives: false
 
+app:
+  mail:
+    # "log" writes emails to the log, "brevo" sends them
+    provider: ${EMAIL_PROVIDER:log}
+    from-address: ${MAIL_FROM_ADDRESS:}
+    from-name: ${MAIL_FROM_NAME:ProExpense}
+    brevo:
+      api-key: ${BREVO_API_KEY:}
+
 springdoc:
   default-produces-media-type: application/json
 

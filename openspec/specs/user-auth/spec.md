@@ -7,11 +7,11 @@ Describes how users register, authenticate and end their sessions in ProExpense,
 ## Requirements
 
 ### Requirement: User sign-up
-The system SHALL create a user from a name, email and password and return the created user's id, name and email, never the password. The email is lowercased before it is stored.
+The system SHALL create a user from a name, email and password and return the created user's id, name and email, never the password. The email is lowercased before it is stored. The user starts unverified.
 
 #### Scenario: Successful sign-up
 - **WHEN** a client sends a valid name, email and password to the sign-up endpoint
-- **THEN** the system responds 201 with the user's id, name and normalized email and no password field
+- **THEN** the system responds 201 with the user's id, name and normalized email and no password field, and a verification code is sent
 
 #### Scenario: Email is normalized
 - **WHEN** a client signs up with the email "Jane@Example.com"
@@ -22,15 +22,19 @@ The system SHALL create a user from a name, email and password and return the cr
 - **THEN** the system responds 400 and lists the error "Email is invalid" under the field "email"
 
 ### Requirement: Unique email
-The system SHALL reject a sign-up whose lowercased email is already registered, including when two sign-ups for the same email happen concurrently.
+The system SHALL reject a sign-up whose lowercased email belongs to a verified user, including when two sign-ups for the same email happen concurrently.
 
 #### Scenario: Duplicate email
-- **WHEN** a client signs up with an email that is already registered
+- **WHEN** a client signs up with the email of a verified user
 - **THEN** the system responds 409 with the message "Email already registered"
 
 #### Scenario: Concurrent duplicate sign-ups
 - **WHEN** two sign-ups for the same new email are processed at the same time
 - **THEN** one succeeds and the other responds 409 with the message "Email already registered"
+
+#### Scenario: Pending email
+- **WHEN** a client signs up with the email of an unverified user
+- **THEN** the system responds 201 with the same user id, and the new name and password replace the old ones
 
 ### Requirement: Sign-up input validation
 The system SHALL validate sign-up input: name and email are required and at most 255 characters, the email must be well-formed, and the password must be 8 to 72 characters and contain a letter, a digit and a special character.
@@ -44,10 +48,10 @@ The system SHALL validate sign-up input: name and email are required and at most
 - **THEN** the system responds 400 with the detail "One or more fields are invalid" and the errors grouped by field name
 
 ### Requirement: User sign-in
-The system SHALL authenticate a user by email and password and return an access token, the token type "Bearer" and a refresh token. The email is lowercased before the lookup, so its case does not matter.
+The system SHALL authenticate a verified user by email and password and return an access token, the token type "Bearer" and a refresh token. The email is lowercased before the lookup, so its case does not matter.
 
 #### Scenario: Successful sign-in
-- **WHEN** a registered user sends the correct email and password to the sign-in endpoint
+- **WHEN** a verified user sends the correct email and password to the sign-in endpoint
 - **THEN** the system responds 200 with a token, the type "Bearer" and a refreshToken
 
 #### Scenario: Email case is ignored
@@ -61,6 +65,10 @@ The system SHALL authenticate a user by email and password and return an access 
 #### Scenario: Wrong password or unknown email
 - **WHEN** a client sends an unregistered email, or a registered email with the wrong password
 - **THEN** the system responds 401 with the detail "Invalid email or password", the same response for both cases
+
+#### Scenario: Unverified user
+- **WHEN** an unverified user sends the correct email and password
+- **THEN** the system responds 403 with the detail "Email not verified" and issues no tokens
 
 ### Requirement: Access token
 The system SHALL issue the access token as an HS256-signed JWT whose subject is the user's email, and SHALL give it a lifetime set by configuration.
@@ -88,7 +96,7 @@ The system SHALL allow unauthenticated access only to the authentication endpoin
 - **THEN** the request is processed without requiring an access token
 
 ### Requirement: Refresh token issuing and storage
-The system SHALL issue a new random refresh token on every successful sign-in and persist it with its owner and its expiry time, 7 days by default and configurable. Issuing a refresh token SHALL NOT invalidate the user's other refresh tokens.
+The system SHALL issue a new random refresh token on every successful sign-in or email verification and persist it with its owner and its expiry time, 7 days by default and configurable. Issuing a refresh token SHALL NOT invalidate the user's other refresh tokens.
 
 #### Scenario: Sign-in issues a stored token
 - **WHEN** a user signs in successfully

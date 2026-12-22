@@ -9,12 +9,13 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import com.mat.proexpense_backend.configuration.JwtUtil;
 import com.mat.proexpense_backend.dto.request.RefreshTokenRequest;
+import com.mat.proexpense_backend.dto.request.ResendVerificationRequest;
+import com.mat.proexpense_backend.dto.request.VerifyEmailRequest;
 import com.mat.proexpense_backend.dto.request.SignInRequest;
 import com.mat.proexpense_backend.dto.request.SignUpRequest;
 import com.mat.proexpense_backend.dto.response.RefreshTokenResponse;
@@ -38,42 +39,83 @@ public class AuthService {
   private final UserRepository userRepository;
   private final PasswordEncoder encoder;
   private final JwtUtil jwtUtil;
+  private final EmailVerificationService verificationService;
 
   public AuthService(AuthenticationManager authenticationManager, RefreshTokenRepository refreshTokenRepository, UserRepository userRepository,
-      PasswordEncoder encoder, JwtUtil jwtUtil) {
+      PasswordEncoder encoder, JwtUtil jwtUtil, EmailVerificationService verificationService) {
     this.authenticationManager = authenticationManager;
     this.refreshTokenRepository = refreshTokenRepository;
     this.userRepository = userRepository;
     this.encoder = encoder;
     this.jwtUtil = jwtUtil;
+    this.verificationService = verificationService;
   }
 
   public UserResponse signUp(SignUpRequest request) {
     String email = normalizeEmail(request.email());
 
-    if (this.userRepository.existsByEmail(email)) {
-      throw new ResponseStatusException(HttpStatus.CONFLICT, EMAIL_ALREADY_IN_USE);
+    User user = this.userRepository.findUserByEmail(email).orElse(null);
+    if (user != null && user.isEmailVerified()) {
+      throw emailInUse();
     }
 
+    String password = this.encoder.encode(request.password());
+    if (user == null) {
+      user = this.createUser(request.name(), email, password);
+    } else {
+      if (this.userRepository.replacePendingRegistration(user.getId(), request.name(), password) == 0) {
+        throw emailInUse();
+      }
+      user.setName(request.name());
+    }
+
+    this.verificationService.sendCode(user);
+    return UserResponse.from(user);
+  }
+
+  private User createUser(String name, String email, String password) {
     User user = new User();
-    user.setName(request.name());
+    user.setName(name);
     user.setEmail(email);
-    user.setPassword(this.encoder.encode(request.password()));
+    user.setPassword(password);
 
     try {
-      return UserResponse.from(this.userRepository.saveAndFlush(user));
+      return this.userRepository.saveAndFlush(user);
     } catch (DataIntegrityViolationException e) {
-      throw new ResponseStatusException(HttpStatus.CONFLICT, EMAIL_ALREADY_IN_USE);
+      throw emailInUse();
     }
   }
 
+  private static ResponseStatusException emailInUse() {
+    return new ResponseStatusException(HttpStatus.CONFLICT, EMAIL_ALREADY_IN_USE);
+  }
+
+  public SignInResponse verifyEmail(VerifyEmailRequest request) {
+    return this.startSession(this.verificationService.verify(normalizeEmail(request.email()), request.code()));
+  }
+
+  public void resendVerification(ResendVerificationRequest request) {
+    this.userRepository.findUserByEmail(normalizeEmail(request.email()))
+        .filter(user -> !user.isEmailVerified())
+        .ifPresent(this.verificationService::sendCode);
+  }
+
   public SignInResponse signIn(SignInRequest request) {
-    Authentication authentication = this.authenticationManager.authenticate(
+    this.authenticationManager.authenticate(
         new UsernamePasswordAuthenticationToken(normalizeEmail(request.email()), request.password()));
 
     User user = this.userRepository.findUserByEmail(normalizeEmail(request.email())).get();
 
-    return SignInResponse.bearer(this.jwtUtil.generateToken(authentication.getName()), this.createRefreshToken(user).getToken());
+    // Checked only after the password, so it reveals nothing to someone who doesn't know it
+    if (!user.isEmailVerified()) {
+      throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Email not verified");
+    }
+
+    return this.startSession(user);
+  }
+
+  private SignInResponse startSession(User user) {
+    return SignInResponse.bearer(this.jwtUtil.generateToken(user.getEmail()), this.createRefreshToken(user).getToken());
   }
 
   private String normalizeEmail(String email) {
