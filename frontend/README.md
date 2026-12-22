@@ -13,7 +13,7 @@ npm run build      # dist/proexpense/browser
 The backend doesn't enable CORS, so the app always calls `/api` on its own origin. The `API_URL` environment variable says which backend receives those calls, without the `/api` suffix:
 
 - **Development:** `proxy.conf.mjs` reads `API_URL` from the shell or from the repository's `.env`, and defaults to `http://localhost:8090`. Restart `npm start` after changing it.
-- **Vercel:** set `API_URL` in the project's environment variables. `vercel.mjs` reads it at build time, rewrites `/api/*` to it and sends every other path to `index.html`. The build fails if it's missing.
+- **Vercel:** set `API_URL` in the project's environment variables, without a trailing slash (for example `https://proexpense-backend.onrender.com`). `vercel.mjs` declares a route that forwards `/api/*` to `${API_URL}/api/*`, serves static files as they are, and sends every other path to `index.html`. Vercel substitutes the variable at deploy time, so the file itself does not read `API_URL`.
 
 Tailwind is available in templates. Preflight is left out (`src/tailwind.css`), and the global classes in `src/styles.scss` take precedence over utilities on the same element.
 
