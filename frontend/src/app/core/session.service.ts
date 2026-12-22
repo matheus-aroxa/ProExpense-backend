@@ -1,7 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Api } from './api.service';
-import { User } from './api.types';
+import { SignInResponse, User } from './api.types';
 
 const TOKEN = 'proexpense.token';
 const REFRESH = 'proexpense.refresh';
@@ -26,7 +26,11 @@ export class Session {
   readonly signedIn = computed(() => !!this.token() && !!this.user());
 
   async signIn(email: string, password: string) {
-    const res = await this.api.auth.signIn(email.trim(), password);
+    await this.accept(await this.api.auth.signIn(email.trim(), password), email);
+  }
+
+  /** Starts the session from the tokens of a sign-in or an email verification. */
+  async accept(res: SignInResponse, email: string) {
     this.setTokens(res.token, res.refreshToken ?? null);
     const sub = (decodeSubject(res.token).sub ?? email).toLowerCase();
     const me = (await this.api.users.list()).find(u => u.email.toLowerCase() === sub);

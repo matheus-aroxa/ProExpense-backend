@@ -58,6 +58,10 @@ cp .env.example .env
 | `JWT_EXPIRATION_MS` | Application | Access token lifetime in milliseconds | `900000` |
 | `REFRESH_TOKEN_DURATION_MS` | Application | Refresh token lifetime (default: 7 days) | `604800000` |
 | `PORT` | Application | HTTP port (default: `8090`) | `8090` |
+| `EMAIL_PROVIDER` | Application | `log` prints emails to the backend log, `brevo` sends them (default: `log`) | `log` |
+| `BREVO_API_KEY` | Application | Brevo API key, required for `brevo` | (from Brevo) |
+| `MAIL_FROM_ADDRESS` | Application | Sender verified in Brevo, required for `brevo` | `no-reply@example.com` |
+| `MAIL_FROM_NAME` | Application | Sender name (default: `ProExpense`) | `ProExpense` |
 | `API_URL` | Frontend | Backend that receives `/api` calls | `http://localhost:8090` |
 | `DOCKER_API_URL` | Docker Compose | Same, for the frontend container | `http://backend:8090` |
 | `FRONTEND_PORT` | Docker Compose | Host port of the frontend container (default: `4200`) | `4200` |
@@ -88,6 +92,14 @@ cd frontend && npm install && npm start
 cd backend
 ./mvnw test
 ```
+
+## Sign-up and email verification
+
+A new account starts unverified. Sign-up emails a 6-digit code, and sign-in answers 403 until the code is sent to `POST /api/v1/auth/verify-email`, which also signs the user in. `POST /api/v1/auth/resend-verification` sends a new code. A code lasts 15 minutes and allows 5 wrong tries. Each user gets at most one code a minute and 5 in 24 hours. With `EMAIL_PROVIDER=log`, read the code with `docker compose logs backend`.
+
+### Adding an email provider
+
+Implement `EmailSender` in the `email` package, add its bean to `MailConfiguration` and allow its name in `MailProperties`. Nothing else depends on the provider.
 
 ## Domain overview
 

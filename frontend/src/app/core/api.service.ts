@@ -22,6 +22,8 @@ export class Api {
   readonly auth = {
     signIn: (email: string, password: string) => this.post<SignInResponse>('/auth/signin', { email, password }),
     signUp: (name: string, email: string, password: string) => this.post<User>('/auth/signup', { name, email, password }),
+    verifyEmail: (email: string, code: string) => this.post<SignInResponse>('/auth/verify-email', { email, code }),
+    resendVerification: (email: string) => this.post<void>('/auth/resend-verification', { email }),
     refresh: (refreshToken: string) => this.post<RefreshTokenResponse>('/auth/refresh', { refreshToken }),
     logout: (refreshToken: string) => this.post<void>('/auth/logout', { refreshToken }),
   };

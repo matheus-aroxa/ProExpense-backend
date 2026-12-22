@@ -1,0 +1,33 @@
+<pe-auth-shell>
+  <form class="form" (submit)="$event.preventDefault(); submit()" novalidate>
+    <div class="head">
+      <pe-logo [size]="40" />
+      <h1>Check your email</h1>
+      <p class="sub">We sent a 6-digit code to <strong>{{ email }}</strong></p>
+    </div>
+
+    <div class="entry">
+      <div class="otp" [class.shake]="wrong()">
+        @for (digit of boxes(); track $index) {
+          <span class="box" aria-hidden="true" [class.full]="digit" [class.err]="wrong()" [class.on]="$index === active()">
+            @if (digit) { <span class="digit">{{ digit }}</span> }
+            @else if ($index === active()) { <span class="caret"></span> }
+          </span>
+        }
+        <input #field aria-label="Verification code" name="code" inputmode="numeric" autocomplete="one-time-code"
+          [value]="code()" (input)="type(field)" [attr.aria-invalid]="wrong()" [attr.aria-describedby]="error() ? 'code-error' : null" />
+      </div>
+      @if (error()) { <p class="note bad" role="alert" id="code-error">{{ error() }}</p> }
+      @else if (resent()) { <p class="note good" role="status"><pe-icon name="check" [size]="14" />If you can still receive codes today, a new one is on its way.</p> }
+      <button type="submit" class="btn submit" [disabled]="busy() || code().length < 6">{{ busy() ? 'Just a moment…' : 'Verify' }}</button>
+    </div>
+
+    <p class="alt">
+      Didn’t get the email?
+      <button type="button" class="link resend" [disabled]="cooldown() > 0" (click)="resend()">
+        {{ cooldown() ? 'Resend in ' + countdown() : 'Resend' }}
+      </button>
+    </p>
+    <p class="other"><a routerLink="/signup">Use another email</a></p>
+  </form>
+</pe-auth-shell>
