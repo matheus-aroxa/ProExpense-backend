@@ -27,6 +27,7 @@ describe('Auth', () => {
     component.name = 'Jane';
     component.email = 'Jane@Example.com';
     component.password = 'secret-123';
+    component.confirm = 'secret-123';
     return component;
   }
 
@@ -60,5 +61,81 @@ describe('Auth', () => {
 
     expect(pendingEmail()).toBeNull();
     expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('sends no request when the confirmation differs', async () => {
+    const component = create('signup');
+    component.confirm = 'secret-124';
+
+    await component.submit();
+
+    expect(component.fields()['confirm']).toBe('The passwords don’t match.');
+    expect(auth.signUp).not.toHaveBeenCalled();
+  });
+
+  it('asks to confirm the password when the confirmation is empty', async () => {
+    const component = create('signup');
+    component.confirm = '';
+
+    await component.submit();
+
+    expect(component.fields()['confirm']).toBe('Confirm your password.');
+    expect(auth.signUp).not.toHaveBeenCalled();
+  });
+
+  it('shows the confirmation only on the second phase of sign up', () => {
+    const fixture = TestBed.createComponent(Auth);
+    fixture.componentRef.setInput('mode', 'signup');
+    fixture.detectChanges();
+    const count = () => fixture.nativeElement.querySelectorAll('input[name=confirm]').length;
+    expect(count()).toBe(0);
+
+    fixture.componentInstance.name = 'Ana';
+    fixture.componentInstance.email = 'ana@example.com';
+    fixture.componentInstance.next();
+    fixture.detectChanges();
+    expect(count()).toBe(1);
+    expect(fixture.nativeElement.querySelectorAll('input[name=email]').length).toBe(0);
+  });
+
+  it('does not show the confirmation when signing in', () => {
+    const fixture = TestBed.createComponent(Auth);
+    fixture.componentRef.setInput('mode', 'signin');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('input[name=confirm]').length).toBe(0);
+  });
+
+  it('refuses a malformed email on phase 1', () => {
+    const component = create('signup');
+    component.email = 'not-an-email';
+    component.next();
+    expect(component.phase()).toBe(1);
+    expect(component.fields()['email']).toBe('Email is invalid');
+
+    component.email = 'ana@example.com';
+    component.next();
+    expect(component.phase()).toBe(2);
+  });
+
+  it('stays on phase 1 until name and email are filled', () => {
+    const component = create('signup');
+    component.name = '';
+    component.next();
+    expect(component.phase()).toBe(1);
+    expect(component.fields()['name']).toBe('Enter your name.');
+
+    component.name = 'Ana';
+    component.next();
+    expect(component.phase()).toBe(2);
+  });
+
+  it('links "Forgot password?" to the reset flow on sign-in', () => {
+    const fixture = TestBed.createComponent(Auth);
+    fixture.componentRef.setInput('mode', 'signin');
+    fixture.detectChanges();
+
+    const link = fixture.nativeElement.querySelector('a.forgot') as HTMLAnchorElement;
+    expect(link.textContent).toContain('Forgot password?');
+    expect(link.getAttribute('href')).toBe('/forgot-password');
   });
 });

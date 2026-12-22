@@ -13,7 +13,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import com.mat.proexpense_backend.configuration.JwtUtil;
+import com.mat.proexpense_backend.dto.request.ForgotPasswordRequest;
 import com.mat.proexpense_backend.dto.request.RefreshTokenRequest;
+import com.mat.proexpense_backend.dto.request.ResetPasswordRequest;
+import com.mat.proexpense_backend.dto.request.VerifyResetCodeRequest;
 import com.mat.proexpense_backend.dto.request.ResendVerificationRequest;
 import com.mat.proexpense_backend.dto.request.VerifyEmailRequest;
 import com.mat.proexpense_backend.dto.request.SignInRequest;
@@ -40,15 +43,18 @@ public class AuthService {
   private final PasswordEncoder encoder;
   private final JwtUtil jwtUtil;
   private final EmailVerificationService verificationService;
+  private final PasswordResetService passwordResetService;
 
   public AuthService(AuthenticationManager authenticationManager, RefreshTokenRepository refreshTokenRepository, UserRepository userRepository,
-      PasswordEncoder encoder, JwtUtil jwtUtil, EmailVerificationService verificationService) {
+      PasswordEncoder encoder, JwtUtil jwtUtil, EmailVerificationService verificationService,
+      PasswordResetService passwordResetService) {
     this.authenticationManager = authenticationManager;
     this.refreshTokenRepository = refreshTokenRepository;
     this.userRepository = userRepository;
     this.encoder = encoder;
     this.jwtUtil = jwtUtil;
     this.verificationService = verificationService;
+    this.passwordResetService = passwordResetService;
   }
 
   public UserResponse signUp(SignUpRequest request) {
@@ -98,6 +104,19 @@ public class AuthService {
     this.userRepository.findUserByEmail(normalizeEmail(request.email()))
         .filter(user -> !user.isEmailVerified())
         .ifPresent(this.verificationService::sendCode);
+  }
+
+  public void forgotPassword(ForgotPasswordRequest request) {
+    this.userRepository.findUserByEmail(normalizeEmail(request.email()))
+        .ifPresent(this.passwordResetService::sendCode);
+  }
+
+  public void verifyResetCode(VerifyResetCodeRequest request) {
+    this.passwordResetService.check(normalizeEmail(request.email()), request.code());
+  }
+
+  public void resetPassword(ResetPasswordRequest request) {
+    this.passwordResetService.reset(normalizeEmail(request.email()), request.code(), request.newPassword());
   }
 
   public SignInResponse signIn(SignInRequest request) {

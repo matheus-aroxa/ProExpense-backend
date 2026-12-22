@@ -21,8 +21,10 @@ class VerificationEmail {
   private static final String SUBJECT = "Your ProExpense verification code";
   private static final String HEADING = "Verify your email";
   private static final String INTRO = "Use this code to confirm that this email is yours.";
+  private static final String INSTRUCTION = "Type this code in ProExpense. Don’t share it with anyone, not even with someone who says they work for ProExpense.";
+  private static final String REASON = "You got this email because someone used <span style=\"color: #B9BAB6;\">{{email}}</span> on ProExpense. If it wasn’t you, ignore it and nothing will change.";
 
-  private final String template = load("email/verification-code.html");
+  private final String template = load("email/code-email.html");
   private final Clock clock;
 
   VerificationEmail(Clock clock) {
@@ -45,6 +47,8 @@ class VerificationEmail {
         .replace("{{subject}}", SUBJECT)
         .replace("{{heading}}", HEADING)
         .replace("{{intro}}", INTRO)
+        .replace("{{instruction}}", INSTRUCTION)
+        .replace("{{reason}}", REASON)
         .replace("{{code}}", code)
         .replace("{{year}}", String.valueOf(this.clock.instant().atZone(ZoneOffset.UTC).getYear()))
         .replace("{{email}}", escape(email));

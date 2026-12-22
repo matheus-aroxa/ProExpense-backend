@@ -1,22 +1,25 @@
 <pe-auth-shell [welcomeable]="!signup()">
-  <form class="form" [class.signin]="!signup()" (ngSubmit)="submit()" novalidate>
+  <form class="form" [class.signin]="!signup()" (ngSubmit)="signup() && phase() === 1 ? next() : submit()" novalidate>
     <div class="head">
       <pe-logo [size]="36" />
       <h1>{{ signup() ? 'Create an account' : 'Sign in' }}</h1>
-      <p class="sub">{{ signup() ? 'Bring every account and card into one place.' : 'Access your accounts, cards and invoices from anywhere.' }}</p>
+      <p class="sub">{{ signup() ? (phase() === 1 ? 'Bring every account and card into one place.' : 'Choose a password to protect your account.') : 'Access your accounts, cards and invoices from anywhere.' }}</p>
     </div>
 
     <div class="fields">
-      @if (signup()) {
+      @if (signup() && phase() === 1) {
         <label class="lbl"><span class="req">Name</span>
           <input class="input" name="name" [(ngModel)]="name" autocomplete="name" [class.invalid]="fields()['name']" />
           @if (fields()['name']) { <span class="field-error">{{ fields()['name'] }}</span> }
         </label>
       }
+      @if (!signup() || phase() === 1) {
       <label class="lbl"><span class="req">Email</span>
         <input class="input" type="email" name="email" [(ngModel)]="email" autocomplete="email" [class.invalid]="fields()['email'] || rejected()" />
         @if (fields()['email']) { <span class="field-error">{{ fields()['email'] }}</span> }
       </label>
+      }
+      @if (!signup() || phase() === 2) {
       <label class="lbl"><span class="req">Password</span>
         <span class="pw">
           <input class="input" [type]="showPassword() ? 'text' : 'password'" name="password" [(ngModel)]="password"
@@ -26,15 +29,25 @@
           }
         </span>
         @if (fields()['password']) { <span class="field-error">{{ fields()['password'] }}</span> }
-        @else if (signup()) { <span class="hint">8 to 72 characters with letters, numbers and a symbol.</span> }
       </label>
-      @if (!signup()) { <button type="button" class="link forgot hide-typing" (click)="ui.showNotReady()">Forgot password?</button> }
+      }
+      @if (signup() && phase() === 2) {
+        <label class="lbl"><span class="req">Confirm password</span>
+          <input class="input" type="password" name="confirm" [(ngModel)]="confirm" autocomplete="new-password" [class.invalid]="fields()['confirm']" />
+          @if (fields()['confirm']) { <span class="field-error">{{ fields()['confirm'] }}</span> }
+        </label>
+        <pe-password-rules [value]="password" />
+      }
+      @if (!signup()) {
+        <a class="link forgot hide-typing" routerLink="/forgot-password">Forgot password?</a>
+      }
       @if (error()) { <p class="failure" role="alert"><pe-icon name="alert-circle" [size]="18" /><span>{{ error() }}</span></p> }
     </div>
 
-    <button type="submit" class="btn submit" [disabled]="busy()">{{ busy() ? 'Just a moment…' : (signup() ? 'Create account' : 'Sign in') }}</button>
+    <button type="submit" class="btn submit" [disabled]="busy()">{{ busy() ? 'Just a moment…' : (signup() ? (phase() === 1 ? 'Continue' : 'Create account') : 'Sign in') }}</button>
     <p class="alt hide-typing">
-      @if (signup()) { Already have an account? <a routerLink="/signin">Sign in</a> }
+      @if (signup() && phase() === 2) { <button type="button" class="link" (click)="back()">Back</button> }
+      @else if (signup()) { Already have an account? <a routerLink="/signin">Sign in</a> }
       @else { Don’t have an account? <a routerLink="/signup">Create one</a> }
     </p>
   </form>

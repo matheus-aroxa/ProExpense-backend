@@ -10,6 +10,7 @@ const awaitingCode: CanActivateFn = () => !!inject(PendingVerification).email() 
 export const routes: Routes = [
   { path: 'signin', canActivate: [signedOut], data: { mode: 'signin' }, title: 'Sign in, ProExpense', loadComponent: () => import('./pages/auth/auth').then(m => m.Auth) },
   { path: 'signup', canActivate: [signedOut], data: { mode: 'signup' }, title: 'Create your account, ProExpense', loadComponent: () => import('./pages/auth/auth').then(m => m.Auth) },
+  { path: 'forgot-password', canActivate: [signedOut], title: 'Reset your password, ProExpense', loadComponent: () => import('./pages/forgot-password/forgot-password').then(m => m.ForgotPassword) },
   { path: 'verify-email', canActivate: [signedOut, awaitingCode], title: 'Verify your email, ProExpense', loadComponent: () => import('./pages/verify-email/verify-email').then(m => m.VerifyEmail) },
   {
     path: '', canActivate: [signedIn], loadComponent: () => import('./layout/shell').then(m => m.Shell),
